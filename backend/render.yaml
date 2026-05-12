@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: gtm-backend
+    runtime: node
+    buildCommand: npm install
+    startCommand: node src/server.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_ENV
+        value: production
+      - key: GCP_PROJECT_ID
+        value: transporthub-e8f99
+      - key: BIGQUERY_DATASET
+        value: gtm_intelligence
+      - key: BIGQUERY_LOCATION
+        value: US
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Set these as secrets in Render dashboard:
+      # GEMINI_API_KEY
+      # GOOGLE_APPLICATION_CREDENTIALS_JSON
+      # FRONTEND_URL
