@@ -7,6 +7,9 @@ export interface Opportunity {
   last_activity_date: string;
   forecast_category: string;
   risk_score: number;
+  summary?: string;
+  urgency?: string;
+  source?: string;
 }
 
 export interface Signal {
@@ -40,10 +43,28 @@ export interface AnalystResult {
 }
 
 export interface DashboardKPIs {
-  total_opportunities: number;
-  total_pipeline_value: number;
-  avg_risk_score: number;
-  high_risk_count: number;
-  closed_won_count: number;
-  closed_won_value: number;
+  meetings_captured?: number;
+  transcripts_saved?: number;
+  intelligence_processed?: number;
+  avg_sentiment?: number;
+  high_priority_count?: number;
+  notifications_total?: number;
+  notifications_delivered?: number;
+}
+
+export interface LiveTranscript {
+  ingest_id: string;
+  meeting_id: string;
+  title: string;
+  organizer_email: string;
+  source: string;
+  received_at: string;
+  char_count: number;
+  sentiment?: string;
+  sentiment_score?: number;
+  summary?: string;
+  urgency?: string;
+  email_status?: string;
+  email_sent_to?: string;
+  email_sent_at?: string;
 }

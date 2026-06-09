@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Grid from '@mui/material/Grid';
 import {
   Box, Card, CardContent, Typography, Chip, CircularProgress, Alert, LinearProgress,
@@ -6,6 +6,7 @@ import {
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { getSignals, getHighRiskOpportunities } from '../api';
 import { Signal, Opportunity } from '../types';
+import { usePolling } from '../hooks/usePolling';
 
 export default function RiskMonitor() {
   const [signals, setSignals] = useState<Signal[]>([]);
@@ -13,17 +14,20 @@ export default function RiskMonitor() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const load = useCallback(() => {
     Promise.all([getSignals({ limit: 20 }), getHighRiskOpportunities()])
       .then(([sigRes, riskRes]) => {
         setSignals(sigRes.data);
         setHighRisk(riskRes.data);
+        setError('');
       })
       .catch(() => setError('Failed to load risk data.'))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return (
+  usePolling(load);
+
+  if (loading && signals.length === 0 && highRisk.length === 0) return (
     <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
       <CircularProgress />
     </Box>
@@ -31,12 +35,13 @@ export default function RiskMonitor() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
         <WarningAmberIcon sx={{ color: '#f44336', fontSize: 32 }} />
         <Typography variant="h5" sx={{ fontWeight: 'bold' }}>Risk Monitor</Typography>
+        <Chip label="Live data" size="small" color="success" variant="outlined" />
       </Box>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        High-risk opportunities and AI-extracted risk signals from dark data.
+        High-priority meetings and AI-extracted risk flags from live Meet intelligence.
       </Typography>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -46,7 +51,7 @@ export default function RiskMonitor() {
           <Card elevation={2}>
             <CardContent>
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 2, color: 'error.main' }}>
-                High Risk Opportunities
+                High Priority Meetings
               </Typography>
               {highRisk.map((opp) => (
                 <Box
@@ -55,7 +60,7 @@ export default function RiskMonitor() {
                 >
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                     <Typography sx={{ fontWeight: 600, fontSize: 14 }}>{opp.account_name}</Typography>
-                    <Chip label={`${(opp.risk_score * 100).toFixed(0)}% Risk`} size="small" color="error" />
+                    <Chip label={`${(opp.risk_score * 100).toFixed(0)}% risk`} size="small" color="error" />
                   </Box>
                   <LinearProgress
                     variant="determinate"
@@ -66,14 +71,17 @@ export default function RiskMonitor() {
                       '& .MuiLinearProgress-bar': { bgcolor: '#f44336' },
                     }}
                   />
-                  <Box sx={{ display: 'flex', gap: 1 }}>
+                  {(opp as any).summary && (
+                    <Typography variant="body2" sx={{ mb: 1, fontSize: 13 }}>{(opp as any).summary}</Typography>
+                  )}
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                     <Chip label={opp.stage} size="small" variant="outlined" />
-                    <Chip label={`$${opp.deal_value?.toLocaleString()}`} size="small" variant="outlined" />
+                    <Chip label={opp.opportunity_id} size="small" variant="outlined" />
                   </Box>
                 </Box>
               ))}
               {highRisk.length === 0 && (
-                <Typography color="text.secondary">No high risk opportunities.</Typography>
+                <Typography color="text.secondary">No high-priority meetings from live intelligence.</Typography>
               )}
             </CardContent>
           </Card>
@@ -107,13 +115,13 @@ export default function RiskMonitor() {
                     </Box>
                     <Typography sx={{ fontSize: 13 }}>{signal.description}</Typography>
                     <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 0.5 }}>
-                      {signal.opportunity_id} · {new Date(signal.extracted_at).toLocaleDateString()}
+                      {signal.opportunity_id} · {new Date(signal.extracted_at).toLocaleString()}
                     </Typography>
                   </Box>
                 );
               })}
               {signals.length === 0 && (
-                <Typography color="text.secondary">No signals detected yet.</Typography>
+                <Typography color="text.secondary">No signals yet. Finalize a Meet session to run intelligence.</Typography>
               )}
             </CardContent>
           </Card>

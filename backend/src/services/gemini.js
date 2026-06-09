@@ -1,29 +1,61 @@
 const { GoogleGenAI } = require('@google/genai');
+const { withCircuitBreaker, geminiBreaker } = require('./circuitBreaker');
+const { extractSignalsLocally } = require('./localSignalExtract');
+const { formatRosterForPrompt } = require('./calendarRoster');
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
   httpOptions: { apiVersion: 'v1' },
 });
 
-// Primary model + ordered fallbacks tried automatically on 503/unavailable
-const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const FALLBACK_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-pro';
+const EXTRACT_MODELS = (
+  process.env.GEMINI_EXTRACT_MODEL ||
+  'gemini-2.5-flash,gemini-2.5-pro,gemini-2.5-flash-lite'
+)
+  .split(',')
+  .map((m) => m.trim())
+  .filter(Boolean);
+const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'];
+const EXTRACT_MAX_TRANSCRIPT_CHARS = Number(process.env.GEMINI_EXTRACT_MAX_CHARS) || 8000;
+const MIN_EXTRACT_INTERVAL_MS = Number(process.env.GEMINI_MIN_INTERVAL_MS) || 5000;
+const USE_RULES_FALLBACK = process.env.GEMINI_EXTRACT_FALLBACK !== 'false';
 
-/**
- * Extract the retry-after delay (ms) from a Gemini 429 error response.
- * Falls back to exponential backoff if no retryDelay field is present.
- */
-function getRetryDelayMs(err, attempt) {
+let extractQueue = Promise.resolve();
+let lastExtractApiCallAt = 0;
+
+function enqueueExtract(fn) {
+  const run = extractQueue.then(fn, fn);
+  extractQueue = run.catch(() => {});
+  return run;
+}
+
+async function throttleExtractApi() {
+  const elapsed = Date.now() - lastExtractApiCallAt;
+  if (elapsed < MIN_EXTRACT_INTERVAL_MS) {
+    await new Promise((r) => setTimeout(r, MIN_EXTRACT_INTERVAL_MS - elapsed));
+  }
+  lastExtractApiCallAt = Date.now();
+}
+
+function truncateTranscript(text, maxChars = EXTRACT_MAX_TRANSCRIPT_CHARS) {
+  const t = (text || '').trim();
+  if (t.length <= maxChars) return t;
+  return t.slice(-maxChars);
+}
+
+function getRetryDelayMs(err, attempt, capMs = 30000) {
   try {
     const body = String(err?.message || '');
     const match = body.match(/retry[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*s/i);
-    if (match) return Math.ceil(parseFloat(match[1]) * 1000) + 500;
+    if (match) return Math.min(Math.ceil(parseFloat(match[1]) * 1000) + 500, capMs);
   } catch (_) {}
-  return Math.min(2 ** attempt * 3000, 30000); // 3s, 6s, 12s … capped at 30s
+  return Math.min(2 ** attempt * 2000, capMs);
 }
 
 function classifyError(err) {
   const msg = String(err?.message || err?.status || err?.code || '');
+  if (msg.includes('CircuitBreaker')) return 'circuit_open';
   if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('quota') || msg.includes('429'))
     return 'rate_limit';
   if (msg.includes('UNAVAILABLE') || msg.includes('503') || msg.includes('high demand') || msg.includes('overloaded'))
@@ -33,21 +65,42 @@ function classifyError(err) {
   return 'other';
 }
 
-/**
- * Call Gemini with automatic retry on 429 (rate limit) and 503 (overloaded).
- * Falls back through FALLBACK_MODELS if the primary model stays unavailable.
- */
 async function callGemini(prompt, maxRetries = 3) {
-  const modelsToTry = [PRIMARY_MODEL, ...FALLBACK_MODELS];
+  return withCircuitBreaker(geminiBreaker, () =>
+    _callGeminiInternal(prompt, maxRetries, {
+      models: [PRIMARY_MODEL, ...FALLBACK_MODELS],
+      jsonMode: false,
+      rateLimitCapMs: 30000,
+    })
+  );
+}
+
+async function callGeminiExtract(prompt) {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY not configured');
+  }
+
+  return enqueueExtract(async () => {
+    await throttleExtractApi();
+    return _callGeminiInternal(prompt, 2, {
+      models: EXTRACT_MODELS,
+      jsonMode: true,
+      rateLimitCapMs: 15000,
+    });
+  });
+}
+
+async function _callGeminiInternal(prompt, maxRetries, { models, jsonMode, rateLimitCapMs }) {
+  const modelsToTry = models.length ? models : [PRIMARY_MODEL];
+  let lastError;
 
   for (const model of modelsToTry) {
-    let lastError;
-
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        const response = await ai.models.generateContent({ model, contents: prompt });
-        if (model !== PRIMARY_MODEL) {
-          console.info(`Gemini: using fallback model "${model}"`);
+        const request = { model, contents: prompt };
+        const response = await ai.models.generateContent(request);
+        if (model !== modelsToTry[0]) {
+          console.info(`Gemini extract: using model "${model}"`);
         }
         return response.text;
       } catch (err) {
@@ -55,48 +108,45 @@ async function callGemini(prompt, maxRetries = 3) {
         const kind = classifyError(err);
 
         if (kind === 'rate_limit' && attempt < maxRetries) {
-          const delay = getRetryDelayMs(err, attempt);
-          console.warn(`[${model}] Rate limit. Retrying in ${Math.round(delay / 1000)}s (attempt ${attempt + 1}/${maxRetries})...`);
+          const delay = getRetryDelayMs(err, attempt, rateLimitCapMs);
+          console.warn(`[${model}] Rate limit. Retry in ${Math.round(delay / 1000)}s…`);
           await new Promise((r) => setTimeout(r, delay));
           continue;
         }
 
         if (kind === 'unavailable' && attempt < maxRetries) {
-          const delay = Math.min(2 ** attempt * 3000, 15000);
-          console.warn(`[${model}] Overloaded (503). Retrying in ${Math.round(delay / 1000)}s (attempt ${attempt + 1}/${maxRetries})...`);
+          const delay = Math.min(2 ** attempt * 2000, 8000);
           await new Promise((r) => setTimeout(r, delay));
           continue;
         }
 
-        // 503 after all retries → try next fallback model
-        if (kind === 'unavailable') {
-          console.warn(`[${model}] Still unavailable after ${maxRetries} retries. Trying next model...`);
-          break;
-        }
-
-        // 429 after retries or any other error → stop immediately
+        console.warn(`[${model}] ${kind}: ${err.message?.slice(0, 120)}`);
         break;
       }
     }
-
-    // If we exhausted retries on rate_limit, no point trying fallback models
-    if (lastError && classifyError(lastError) === 'rate_limit') {
-      const delay = getRetryDelayMs(lastError, 0);
-      throw new Error(
-        `Gemini AI rate limit reached. Please wait ${Math.ceil(delay / 1000)}s and try again.`
-      );
-    }
   }
 
-  // All models failed
-  throw new Error(
-    'Gemini AI is currently unavailable across all models. Please try again in a few minutes.'
-  );
+  throw lastError || new Error('Gemini extract failed');
 }
 
-/**
- * Convert a natural language question into a BigQuery SQL query
- */
+function getCircuitBreakerStatus() {
+  return geminiBreaker.getStatus();
+}
+
+function getGeminiConfig() {
+  return {
+    api_key_set: !!process.env.GEMINI_API_KEY,
+    project_id: process.env.GEMINI_PROJECT_ID || null,
+    project_number: process.env.GEMINI_PROJECT_NUMBER || null,
+    primary_model: process.env.GEMINI_MODEL || 'gemini-2.5-pro',
+    extract_models: (process.env.GEMINI_EXTRACT_MODEL || 'gemini-2.5-flash,gemini-2.5-pro,gemini-2.5-flash-lite')
+      .split(',')
+      .map((m) => m.trim())
+      .filter(Boolean),
+    rules_fallback: process.env.GEMINI_EXTRACT_FALLBACK !== 'false',
+  };
+}
+
 async function naturalLanguageToSQL(question, schema) {
   const schemaDescription = Object.entries(schema)
     .map(([table, fields]) => {
@@ -131,38 +181,71 @@ SQL:`;
     .trim();
 }
 
-/**
- * Extract business signals from a conversation transcript
- */
-async function extractSignals(transcriptText) {
-  const prompt = `You are a sales intelligence AI. Analyze this seller-customer conversation and extract structured business signals.
+async function extractSignals(transcriptText, meetingContext = {}) {
+  const transcript = truncateTranscript(transcriptText);
 
-Conversation:
-"${transcriptText}"
+  if (!transcript) {
+    return extractSignalsLocally('');
+  }
 
-Return a JSON object with these fields:
+  const rosterContext = formatRosterForPrompt(meetingContext);
+  const rosterIntro = meetingContext.pii_safe
+    ? 'Known meeting roles (PII redacted — use role labels when attributing speech):'
+    : 'Known meeting roster (from Google Calendar — use these real names when attributing speech):';
+  const rosterSection = rosterContext ? `\n${rosterIntro}\n${rosterContext}\n` : '';
+
+  try {
+    const prompt = `Analyze this sales call transcript. Attribute statements to named people when possible using the roster below.
+${rosterSection}
+Transcript:
+"""
+${transcript}
+"""
+
+Return JSON only. JSON schema:
 {
   "sentiment": "positive" | "negative" | "neutral",
-  "sentiment_score": number between -1 and 1,
-  "risk_flags": array of strings describing detected risks,
+  "sentiment_score": number -1 to 1,
+  "risk_flags": string[],
   "intent": "buy" | "delay" | "cancel" | "evaluate" | "unknown",
-  "action_items": array of recommended follow-up actions,
+  "action_items": string[],
   "forecast_impact": "positive" | "negative" | "neutral",
-  "key_concerns": array of strings,
+  "key_concerns": string[],
   "urgency": "high" | "medium" | "low",
-  "summary": one sentence business summary
+  "summary": string,
+  "host_name": string,
+  "active_participants": string[],
+  "speaker_analysis": [
+    {
+      "speaker": "person name from roster or best guess",
+      "role": "host" | "participant",
+      "summary": "what this person said or their main points",
+      "sentiment": "positive" | "negative" | "neutral"
+    }
+  ]
+}`;
+
+    const started = Date.now();
+    const text = await callGeminiExtract(prompt);
+    const json = text.replace(/```json\n?/gi, '').replace(/```\n?/gi, '').trim();
+    const parsed = JSON.parse(json);
+    console.info(
+      `Gemini extractSignals OK in ${Date.now() - started}ms (${transcript.length} chars, roster=${!!rosterContext})`
+    );
+    return { ...parsed, extraction_source: 'gemini' };
+  } catch (err) {
+    if (!USE_RULES_FALLBACK) {
+      throw new Error(
+        `Gemini AI rate limit or unavailable. Wait a minute and retry, or check API quota. (${err.message})`
+      );
+    }
+    console.warn(
+      `Gemini extract unavailable — using rules fallback: ${err.message?.slice(0, 100)}`
+    );
+    return extractSignalsLocally(transcript);
+  }
 }
 
-Return only valid JSON, no explanation.`;
-
-  const text = await callGemini(prompt);
-  const json = text.replace(/```json\n?/gi, '').replace(/```\n?/gi, '').trim();
-  return JSON.parse(json);
-}
-
-/**
- * Generate a business narrative from query results
- */
 async function generateNarrative(question, sqlQuery, results) {
   const prompt = `You are a sales intelligence analyst. A user asked: "${question}"
 
@@ -176,4 +259,11 @@ Write a concise business insight (2-4 sentences) that explains what the data sho
   return callGemini(prompt);
 }
 
-module.exports = { naturalLanguageToSQL, extractSignals, generateNarrative };
+module.exports = {
+  naturalLanguageToSQL,
+  extractSignals,
+  generateNarrative,
+  getCircuitBreakerStatus,
+  getGeminiConfig,
+  truncateTranscript,
+};

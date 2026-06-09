@@ -1,0 +1,365 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Production Architecture" id="prod-v3">
+    <mxGraphModel dx="1842" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1580" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tb" parent="1" style="fillColor=#0D47A1;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="65" width="1900" as="geometry" />
+        </mxCell>
+        <mxCell id="t1" parent="1" style="html=1;text;fontSize=24;fontStyle=1;fontColor=#FFFFFF;align=center;fillColor=none;strokeColor=none;" value="Production-Grade Data Pipeline Architecture" vertex="1">
+          <mxGeometry height="36" width="1900" y="6" as="geometry" />
+        </mxCell>
+        <mxCell id="t2" parent="1" style="html=1;text;fontSize=12;fontColor=#90CAF9;align=center;fillColor=none;strokeColor=none;" value="8 Layers  |  Cloud DLP (PII)  |  DAG Orchestration  |  Failure Handling  |  Open-Source Notification  |  Scalability Plan" vertex="1">
+          <mxGeometry height="23" width="1900" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="ob" parent="1" style="fillColor=#E8EAF6;strokeColor=#3949AB;strokeWidth=2;rounded=1;dashed=1;dashPattern=10 5;" value="" vertex="1">
+          <mxGeometry height="45" width="1880" x="10" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ol" parent="1" style="html=1;text;fontSize=13;fontStyle=1;fontColor=#1A237E;align=center;fillColor=none;strokeColor=none;" value="⚙  ORCHESTRATION — Cloud Workflows DAG  |  Pipeline order: L0 → L1 → L1.5 → L2 → L3 → L4  |  Then M3 (L5) ∥ M2 (L6) in parallel (Jaganath) — both read L4 only" vertex="1">
+          <mxGeometry height="30" width="1880" x="10" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="rfpb" parent="1" style="html=1;fillColor=#E8EAF6;strokeColor=#3949AB;strokeWidth=1;rounded=1;fontSize=11;fontStyle=1;fontColor=#1A237E;align=center;" value="RFP: M1 = L0–L4  |  M3 = L5 Power BI  |  M2 = L6 Proactive Engine (build ∥ M3)  |  Out of scope: NL2SQL · Super Analyst · custom web UI as production" vertex="1">
+          <mxGeometry height="24" width="1880" x="10" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="ch1" parent="1" style="html=1;text;fontSize=13;fontStyle=1;fontColor=#37474F;fillColor=none;strokeColor=none;align=center;" value="PIPELINE (Step-by-Step Flow)" vertex="1">
+          <mxGeometry height="24" width="620" x="10" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="ch2" parent="1" style="html=1;text;fontSize=13;fontStyle=1;fontColor=#1565C0;fillColor=none;strokeColor=none;align=center;" value="CLOUD STORAGE BUCKETS" vertex="1">
+          <mxGeometry height="24" width="320" x="650" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="ch3" parent="1" style="html=1;text;fontSize=13;fontStyle=1;fontColor=#BF360C;fillColor=none;strokeColor=none;align=center;" value="FAILURE HANDLING" vertex="1">
+          <mxGeometry height="24" width="420" x="990" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="ch4" parent="1" style="html=1;text;fontSize=13;fontStyle=1;fontColor=#1B5E20;fillColor=none;strokeColor=none;align=center;" value="SCALABILITY" vertex="1">
+          <mxGeometry height="24" width="280" x="1430" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="l0bg" parent="1" style="fillColor=#ECEFF1;strokeColor=#546E7A;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="120" width="620" x="10" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="l0h" parent="1" style="html=1;fillColor=#546E7A;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L0 — RAW DATA COLLECTION" vertex="1">
+          <mxGeometry height="32" width="620" x="10" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="l0a" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#fff;strokeColor=#546E7A;strokeWidth=2;fontSize=12;align=center;" value="📋 1:1 meetings&#xa;+ support tickets&#xa;GDrive / plans" vertex="1">
+          <mxGeometry height="55" width="130" x="25" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l0b" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#fff;strokeColor=#546E7A;strokeWidth=2;fontSize=12;align=center;" value="🗂 CRM Records&#xa;Deal data (JSON)" vertex="1">
+          <mxGeometry height="55" width="130" x="175" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l0c" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;strokeDashArray=8 4;fontSize=12;align=center;" value="🎙 Zoom / Gong&#xa;[Phase 2]" vertex="1">
+          <mxGeometry height="55" width="130" x="325" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l0d" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;strokeDashArray=8 4;fontSize=12;align=center;" value="📡 Cloud Pub/Sub&#xa;[At Scale]" vertex="1">
+          <mxGeometry height="55" width="130" x="475" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l0dev" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFF8E1;strokeColor=#FF6F00;strokeWidth=1;strokeDashArray=8 4;fontSize=10;align=center;" value="[dev] UI paste" vertex="1">
+          <mxGeometry height="55" width="90" x="520" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="a01" edge="1" parent="1" source="l0bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#546E7A;strokeWidth=3;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="l1bg" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l1bg" parent="1" style="fillColor=#E3F2FD;strokeColor=#1565C0;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="80" width="620" x="10" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="l1h" parent="1" style="html=1;fillColor=#1565C0;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L1 — INGESTION + CLOUD STORAGE" vertex="1">
+          <mxGeometry height="32" width="620" x="10" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="l1t" parent="1" style="html=1;text;fontSize=12;fontColor=#1565C0;fillColor=none;strokeColor=none;align=center;" value="Raw data arrives → Written to Bucket 1 (raw storage) → Triggers privacy check pipeline" vertex="1">
+          <mxGeometry height="38" width="620" x="10" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="a1b1" edge="1" parent="1" source="l1bg" style="html=1;edgeStyle=elbowEdgeStyle;elbow=vertical;strokeColor=#1565C0;strokeWidth=2;fontSize=11;fontColor=#1565C0;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="bk1" value="write raw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a115" edge="1" parent="1" source="l1bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#B71C1C;strokeWidth=3;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="dlpbg" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dlpbg" parent="1" style="fillColor=#FFEBEE;strokeColor=#B71C1C;strokeWidth=3;rounded=1;" value="" vertex="1">
+          <mxGeometry height="130" width="620" x="10" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="dlph" parent="1" style="html=1;fillColor=#B71C1C;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L1.5 — CLOUD DLP — PII PROTECTION  🔒  NEW" vertex="1">
+          <mxGeometry height="32" width="620" x="10" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="dlp1" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFCDD2;strokeColor=#C62828;strokeWidth=2;fontSize=12;align=center;" value="① Scan transcript&#xa;for PII types:&#xa;Names, Emails&#xa;Phones, SSNs&#xa;Credit cards" vertex="1">
+          <mxGeometry height="80" width="155" x="25" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="dlp2" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFCDD2;strokeColor=#C62828;strokeWidth=2;fontSize=12;align=center;" value="② Tokenize (de-identify)&#xa;John Smith → [PERSON_NAME_1]&#xa;sarah@acme.com → [EMAIL_1]&#xa;+1-415-555 → [PHONE_1]" vertex="1">
+          <mxGeometry height="80" width="200" x="205" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="dlp3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FCE4EC;strokeColor=#AD1457;strokeWidth=2;fontSize=12;fontStyle=1;align=center;" value="③ Audit log&#xa;→ BigQuery&#xa;dlp_audit_log&#xa;&#xa;⚠ PII NEVER&#xa;sent to Gemini" vertex="1">
+          <mxGeometry height="80" width="180" x="430" y="474" as="geometry" />
+        </mxCell>
+        <mxCell id="adlp2" edge="1" parent="1" source="dlpbg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#6A1B9A;strokeWidth=3;fontSize=12;fontColor=#6A1B9A;fontStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="l2bg" value="de-identified text only">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2bg" parent="1" style="fillColor=#F3E5F5;strokeColor=#6A1B9A;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="130" width="620" x="10" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="l2h" parent="1" style="html=1;fillColor=#6A1B9A;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L2 — AI EXTRACTION — Gemini 2.5 Flash" vertex="1">
+          <mxGeometry height="32" width="620" x="10" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="l2a" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#E1BEE7;strokeColor=#6A1B9A;strokeWidth=2;fontSize=12;align=center;" value="Gemini 2.5 Flash&#xa;Zero-shot extraction&#xa;Returns 9 entities (JSON)" vertex="1">
+          <mxGeometry height="75" width="210" x="25" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="l2b" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#EDE7F6;strokeColor=#4527A0;strokeWidth=2;fontSize=12;align=center;" value="Retry: 429 → exact delay → 3×&#xa;Retry: 503 → fallback chain&#xa;2.5-flash-lite → 2.5-pro → 2.0-flash&#xa;Vector Search (Phase 2)" vertex="1">
+          <mxGeometry height="75" width="220" x="255" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="l2c" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#EDE7F6;strokeColor=#4527A0;strokeWidth=2;fontSize=12;align=center;" value="Output:&#xa;sentiment, score&#xa;risk_flags, intent&#xa;urgency, summary..." vertex="1">
+          <mxGeometry height="75" width="120" x="495" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="a2b2" edge="1" parent="1" source="l2bg" style="html=1;edgeStyle=elbowEdgeStyle;elbow=vertical;strokeColor=#1565C0;strokeWidth=2;fontSize=11;fontColor=#1565C0;fontStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="bk2" value="write JSON entities">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a23" edge="1" parent="1" source="l2bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#004D40;strokeWidth=3;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="l3bg" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l3bg" parent="1" style="fillColor=#E0F2F1;strokeColor=#004D40;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="115" width="620" x="10" y="785" as="geometry" />
+        </mxCell>
+        <mxCell id="l3h" parent="1" style="html=1;fillColor=#004D40;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L3 — NORMALIZE + TRANSFORM" vertex="1">
+          <mxGeometry height="32" width="620" x="10" y="785" as="geometry" />
+        </mxCell>
+        <mxCell id="l3a" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#B2DFDB;strokeColor=#004D40;strokeWidth=2;fontSize=12;align=center;" value="Flatten&#xa;risk_flags[]&#xa;→ 1 row / flag" vertex="1">
+          <mxGeometry height="65" width="140" x="25" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="l3b" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#B2DFDB;strokeColor=#004D40;strokeWidth=2;fontSize=12;align=center;" value="Rename + ID&#xa;urgency → severity&#xa;UUID + timestamp&#xa;CRM entity match" vertex="1">
+          <mxGeometry height="65" width="180" x="185" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="l3c" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#B2DFDB;strokeColor=#004D40;strokeWidth=2;fontSize=12;align=center;" value="Validate&#xa;clamp values&#xa;reject if empty" vertex="1">
+          <mxGeometry height="65" width="145" x="385" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="l3d" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#B2DFDB;strokeColor=#004D40;strokeWidth=2;fontSize=12;align=center;" value="sanitizeRow()&#xa;unwrap {value:...}" vertex="1">
+          <mxGeometry height="65" width="67" x="548" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="a34" edge="1" parent="1" source="l3bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#1B5E20;strokeWidth=3;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="l4bg" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l4bg" parent="1" style="fillColor=#E8F5E9;strokeColor=#1B5E20;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="160" width="620" x="10" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="l4h" parent="1" style="html=1;fillColor=#1B5E20;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L4 — ANALYTICAL STORAGE (Google BigQuery)" vertex="1">
+          <mxGeometry height="32" width="620" x="10" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="l4s" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#C8E6C9;strokeColor=#1B5E20;strokeWidth=2;fontSize=12;align=center;verticalAlign=middle;" value="signals" vertex="1">
+          <mxGeometry height="70" width="110" x="25" y="983" as="geometry" />
+        </mxCell>
+        <mxCell id="l4t" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#C8E6C9;strokeColor=#1B5E20;strokeWidth=2;fontSize=12;align=center;verticalAlign=middle;" value="transcripts" vertex="1">
+          <mxGeometry height="70" width="110" x="155" y="983" as="geometry" />
+        </mxCell>
+        <mxCell id="l4o" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#C8E6C9;strokeColor=#1B5E20;strokeWidth=2;fontSize=12;align=center;verticalAlign=middle;" value="opportunities" vertex="1">
+          <mxGeometry height="70" width="110" x="285" y="983" as="geometry" />
+        </mxCell>
+        <mxCell id="l4dlp" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#FCE4EC;strokeColor=#AD1457;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="dlp_audit_log" vertex="1">
+          <mxGeometry height="70" width="95" x="415" y="983" as="geometry" />
+        </mxCell>
+        <mxCell id="l4err" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="error_log" vertex="1">
+          <mxGeometry height="70" width="90" x="525" y="983" as="geometry" />
+        </mxCell>
+        <mxCell id="l4load" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#DCEDC8;strokeColor=#33691E;strokeWidth=2;fontSize=12;fontStyle=1;align=center;" value="Write method: BigQuery Load Job (NDJSON file) — FREE TIER compatible — No billing required" vertex="1">
+          <mxGeometry height="30" width="590" x="25" y="1063" as="geometry" />
+        </mxCell>
+        <!-- POST-M1: L5 and L6 built in PARALLEL (Jaganath) — side by side -->
+        <mxCell id="parbg" parent="1" style="fillColor=#E8EAF6;strokeColor=#3949AB;strokeWidth=3;rounded=1;dashed=1;dashPattern=8 4;" value="" vertex="1">
+          <mxGeometry height="175" width="620" x="10" y="1145" as="geometry" />
+        </mxCell>
+        <mxCell id="parh" parent="1" style="html=1;fillColor=#3949AB;strokeColor=none;fontColor=#fff;fontSize=12;fontStyle=1;rounded=1;align=center;" value="↔ PARALLEL BUILD AFTER M1 (Jaganath) — M3 Track (L5)  ∥  M2 Track (L6) — neither blocks the other" vertex="1">
+          <mxGeometry height="28" width="620" x="10" y="1145" as="geometry" />
+        </mxCell>
+        <mxCell id="a45" edge="1" parent="1" source="l4bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#E65100;strokeWidth=2;fontSize=11;fontColor=#E65100;fontStyle=1;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" target="l5bg" value="M3 track">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a46" edge="1" parent="1" source="l4bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#00695C;strokeWidth=2;fontSize=11;fontColor=#00695C;fontStyle=1;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" target="l6bg" value="M2 track">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="apar" edge="1" parent="1" source="l5bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#3949AB;strokeWidth=2;strokeDashArray=8 4;fontSize=12;fontColor=#3949AB;fontStyle=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="l6bg" value="build ∥">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l5bg" parent="1" style="fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="135" width="295" x="15" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="l5h" parent="1" style="html=1;fillColor=#E65100;strokeColor=none;fontColor=#fff;fontSize=12;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L5 — SERVE (M3)" vertex="1">
+          <mxGeometry height="28" width="295" x="15" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="l5pbi" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;strokeWidth=3;fontSize=11;align=left;verticalAlign=top;" value="Power BI (PROD)&#xa;Leadership Pulse&#xa;DirectQuery / Import&#xa;gtm_intelligence&#xa;BQ Row-Level Security" vertex="1">
+          <mxGeometry height="95" width="275" x="25" y="1215" as="geometry" />
+        </mxCell>
+        <mxCell id="l5dev" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFF8E1;strokeColor=#FF6F00;strokeWidth=1;strokeDashArray=8 4;fontSize=10;align=center;" value="[dev] React + API" vertex="1">
+          <mxGeometry height="30" width="275" x="25" y="1285" as="geometry" />
+        </mxCell>
+        <mxCell id="l6bg" parent="1" style="fillColor=#E0F2F1;strokeColor=#00695C;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="135" width="295" x="320" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="l6h" parent="1" style="html=1;fillColor=#00695C;strokeColor=none;fontColor=#fff;fontSize=12;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="L6 — NOTIFY (M2) 🔔" vertex="1">
+          <mxGeometry height="28" width="295" x="320" y="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="l6l1" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#B2EBF2;strokeColor=#00838F;strokeWidth=2;fontSize=10;align=center;" value="L1 gaps&#xa;CRM stale&#xa;commitments" vertex="1">
+          <mxGeometry height="55" width="65" x="330" y="1215" as="geometry" />
+        </mxCell>
+        <mxCell id="l6l3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#E1BEE7;strokeColor=#6A1B9A;strokeWidth=2;fontSize=10;align=center;" value="L3 Gemini&#xa;OBSERVE→&#xa;REASON→ACT" vertex="1">
+          <mxGeometry height="55" width="70" x="405" y="1215" as="geometry" />
+        </mxCell>
+        <mxCell id="l6ch" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;fontSize=10;align=center;" value="Email&#xa;Chat&#xa;CRM&#xa;Pub/Sub" vertex="1">
+          <mxGeometry height="55" width="55" x="485" y="1215" as="geometry" />
+        </mxCell>
+        <mxCell id="l6sl" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=10;align=center;" value="Slack" vertex="1">
+          <mxGeometry height="28" width="50" x="550" y="1215" as="geometry" />
+        </mxCell>
+        <mxCell id="l6em" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=10;align=center;" value="PagerDuty" vertex="1">
+          <mxGeometry height="28" width="55" x="330" y="1275" as="geometry" />
+        </mxCell>
+        <mxCell id="l6mvp" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFFDE7;strokeColor=#F9A825;fontSize=9;align=center;" value="MVP: 3 BQ SQL rules" vertex="1">
+          <mxGeometry height="28" width="265" x="345" y="1275" as="geometry" />
+        </mxCell>
+        <mxCell id="al4l5" edge="1" parent="1" source="l4o" style="html=1;strokeColor=#E65100;strokeWidth=1;endArrow=open;fontSize=10;fontColor=#E65100;strokeDashArray=4 4;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="l5pbi" value="reads L4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="al4l6" edge="1" parent="1" source="l4o" style="html=1;strokeColor=#00695C;strokeWidth=1;endArrow=open;fontSize=10;fontColor=#00695C;strokeDashArray=4 4;dashed=1;exitX=1;exitY=0.75;entryX=0;entryY=0.25;" target="l6l1" value="reads L4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bk1" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=3;fontSize=12;align=center;verticalAlign=top;" value="BUCKET 1&#xa;gtm-raw-transcripts&#xa;──────────────────&#xa;Raw transcript text&#xa;Storage: Standard&#xa;TTL: 30 days&#xa;(auto-deleted)&#xa;Versioning: ON&#xa;──────────────────&#xa;Purpose:&#xa;Safety net — if AI&#xa;fails, reprocess here" vertex="1">
+          <mxGeometry height="200" width="290" x="660" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="bk2" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=3;fontSize=12;align=center;verticalAlign=top;" value="BUCKET 2&#xa;gtm-extracted-entities&#xa;──────────────────&#xa;Extracted JSON files&#xa;(9 entities per call)&#xa;Storage: Standard&#xa;TTL: 90 days&#xa;(auto-deleted)&#xa;Format: NDJSON&#xa;──────────────────&#xa;Purpose:&#xa;Audit trail + reload&#xa;to BigQuery if needed" vertex="1">
+          <mxGeometry height="220" width="290" x="660" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="bk3" parent="1" style="html=1;shape=cylinder3;whiteSpace=wrap;fillColor=#B3E5FC;strokeColor=#0277BD;strokeWidth=3;fontSize=12;align=center;verticalAlign=top;" value="BUCKET 3&#xa;gtm-archive&#xa;──────────────────&#xa;All archived files&#xa;(raw + extracted)&#xa;Storage: Coldline&#xa;Cost: $0.004/GB/mo&#xa;TTL: 7 YEARS&#xa;(legal compliance)&#xa;Encryption: CMEK&#xa;──────────────────&#xa;Purpose:&#xa;GDPR / HIPAA retention" vertex="1">
+          <mxGeometry height="220" width="290" x="660" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="ab1b3" edge="1" parent="1" source="bk1" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#0277BD;strokeWidth=2;strokeDashArray=8 4;fontSize=11;fontColor=#0277BD;" target="bk3" value="archive after 30d">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ab2b3" edge="1" parent="1" source="bk2" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#0277BD;strokeWidth=2;strokeDashArray=8 4;fontSize=11;fontColor=#0277BD;" target="bk3" value="archive after 90d">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ab1dlp" edge="1" parent="1" source="bk1" style="html=1;edgeStyle=elbowEdgeStyle;elbow=vertical;strokeColor=#B71C1C;strokeWidth=2;fontSize=11;fontColor=#B71C1C;fontStyle=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="dlpbg" value="triggers DLP scan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fhbg" parent="1" style="fillColor=#FFF3E0;strokeColor=#BF360C;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="1180" width="420" x="990" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="fhh" parent="1" style="html=1;fillColor=#BF360C;strokeColor=none;fontColor=#fff;fontSize=14;fontStyle=1;rounded=1;align=center;verticalAlign=middle;" value="FAILURE HANDLING" vertex="1">
+          <mxGeometry height="34" width="420" x="990" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="dlq" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FF6F00;strokeColor=#E65100;strokeWidth=3;fontColor=#fff;fontSize=12;fontStyle=1;align=center;" value="Dead Letter Queue&#xa;(Pub/Sub DLQ)&#xa;──────────────────&#xa;All failed messages&#xa;land here after&#xa;max retries exceeded.&#xa;Nothing is lost." vertex="1">
+          <mxGeometry height="100" width="260" x="1070" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="fa1" edge="1" parent="1" source="dlpbg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#C62828;strokeWidth=2;strokeDashArray=8 4;fontSize=11;fontColor=#C62828;" target="dlq" value="DLP fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa2" edge="1" parent="1" source="l2bg" style="html=1;edgeStyle=orthogonalEdgeStyle;strokeColor=#C62828;strokeWidth=2;strokeDashArray=8 4;fontSize=11;fontColor=#C62828;" target="dlq" value="AI fail">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L0 — Invalid input&#xa;→ 400 error shown to user" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="318" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L1 — Storage write fails&#xa;→ Retry 3×  →  Alert ops team" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="368" as="geometry" />
+        </mxCell>
+        <mxCell id="fdlp" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFCDD2;strokeColor=#C62828;fontSize=12;fontStyle=1;align=left;" value="L1.5 — DLP API fails&#xa;→ BLOCK pipeline  →  Never skip to Gemini  →  DLQ" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="f2a" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L2 — Gemini 429 (rate limit)&#xa;→ Wait exact delay  →  Retry 3×  →  DLQ" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="468" as="geometry" />
+        </mxCell>
+        <mxCell id="f2b" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L2 — Gemini 503 (overload)&#xa;→ Retry 3×  →  Fallback chain  →  DLQ" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="518" as="geometry" />
+        </mxCell>
+        <mxCell id="f2c" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L2 — Malformed JSON response&#xa;→ JSON.parse fails  →  DLQ  →  Alert" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="568" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L3 — Validation error&#xa;→ Log to error_log table  →  DLQ" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="618" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L4 — Load Job fails&#xa;→ Retry 3×  →  Raw file stays in Bucket 1  →  Reprocess" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L5 (M3) — Power BI refresh fails&#xa;→ Gateway retry  →  alert if stale&#xa;Independent of L6 track" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="718" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=left;" value="L6 (M2) — Notification delivery fails&#xa;→ Retry → DLQ → at-least-once&#xa;Independent of L5 track (∥ build)" vertex="1">
+          <mxGeometry height="40" width="400" x="1005" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="mhdr" parent="1" style="html=1;fillColor=#4E342E;strokeColor=none;fontColor=#fff;fontSize=13;fontStyle=1;rounded=1;align=center;" value="MONITORING + ALERTING" vertex="1">
+          <mxGeometry height="32" width="400" x="1005" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#EFEBE9;strokeColor=#4E342E;fontSize=12;align=left;" value="Cloud Monitoring&#xa;Error rate &gt; 1%  →  alert" vertex="1">
+          <mxGeometry height="50" width="195" x="1005" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#EFEBE9;strokeColor=#4E342E;fontSize=12;align=left;" value="Cloud Logging&#xa;ERROR level  →  alert" vertex="1">
+          <mxGeometry height="50" width="195" x="1210" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#EFEBE9;strokeColor=#4E342E;fontSize=12;align=left;" value="Uptime Checks&#xa;/health every 1 min" vertex="1">
+          <mxGeometry height="50" width="195" x="1005" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#EFEBE9;strokeColor=#4E342E;fontSize=12;align=left;" value="DLQ Watch&#xa;Count &gt; 0  →  alert" vertex="1">
+          <mxGeometry height="50" width="195" x="1210" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="scbg" parent="1" style="fillColor=#E8F5E9;strokeColor=#1B5E20;strokeWidth=2;rounded=1;" value="" vertex="1">
+          <mxGeometry height="620" width="280" x="1430" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="sch" parent="1" style="html=1;fillColor=#1B5E20;strokeColor=none;fontColor=#fff;fontSize=14;fontStyle=1;rounded=1;align=center;" value="SCALABILITY" vertex="1">
+          <mxGeometry height="34" width="280" x="1430" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="sc1" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=12;align=left;" value="MVP  ( &lt; 100 users )&#xa;──────────────────&#xa;Pipeline ingest&#xa;Load Jobs (free tier)&#xa;Power BI dashboards" vertex="1">
+          <mxGeometry height="80" width="250" x="1445" y="203" as="geometry" />
+        </mxCell>
+        <mxCell id="sc2" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#A5D6A7;strokeColor=#388E3C;fontSize=12;align=left;" value="1,000 users&#xa;──────────────────&#xa;+ Cloud CDN&#xa;+ Pub/Sub triggers&#xa;+ Cloud Functions" vertex="1">
+          <mxGeometry height="80" width="250" x="1445" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="sc3" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#81C784;strokeColor=#43A047;fontSize=12;align=left;" value="5,000 users&#xa;──────────────────&#xa;+ Redis cache&#xa;+ BQ Streaming&#xa;+ Cloud Tasks queue" vertex="1">
+          <mxGeometry height="80" width="250" x="1445" y="387" as="geometry" />
+        </mxCell>
+        <mxCell id="sc4" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#66BB6A;strokeColor=#388E3C;fontSize=12;align=left;" value="10,000+ users&#xa;──────────────────&#xa;+ Load Balancer&#xa;+ Cloud Armor (DDoS)&#xa;+ Multi-region&#xa;+ Apache Kafka" vertex="1">
+          <mxGeometry height="90" width="250" x="1445" y="479" as="geometry" />
+        </mxCell>
+        <mxCell id="scr" parent="1" style="html=1;whiteSpace=wrap;rounded=1;fillColor=#E8F5E9;strokeColor=#1B5E20;strokeWidth=2;fontSize=12;fontStyle=1;align=left;" value="Design Rule:&#xa;Model change = 1 env var&#xa;Insert method = 1 function&#xa;M2 (L6) ∥ M3 (L5) after M1" vertex="1">
+          <mxGeometry height="80" width="250" x="1445" y="582" as="geometry" />
+        </mxCell>
+        <mxCell id="lgbg" parent="1" style="fillColor=#F5F5F5;strokeColor=#9E9E9E;rounded=1;" value="" vertex="1">
+          <mxGeometry height="55" width="1700" x="10" y="1500" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt" parent="1" style="html=1;text;fontSize=13;fontStyle=1;fillColor=none;strokeColor=none;fontColor=#212121;" value="LEGEND:" vertex="1">
+          <mxGeometry height="25" width="80" x="25" y="1513" as="geometry" />
+        </mxCell>
+        <mxCell id="lg0" parent="1" style="html=1;rounded=1;fillColor=#ECEFF1;strokeColor=#546E7A;fontSize=12;align=center;" value="L0 Collect" vertex="1">
+          <mxGeometry height="28" width="115" x="110" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" parent="1" style="html=1;rounded=1;fillColor=#BBDEFB;strokeColor=#1565C0;fontSize=12;align=center;" value="L1 Ingest" vertex="1">
+          <mxGeometry height="28" width="115" x="235" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg15" parent="1" style="html=1;rounded=1;fillColor=#FFEBEE;strokeColor=#B71C1C;fontSize=12;fontStyle=1;align=center;" value="L1.5 DLP  ★ NEW" vertex="1">
+          <mxGeometry height="28" width="130" x="360" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" parent="1" style="html=1;rounded=1;fillColor=#E1BEE7;strokeColor=#6A1B9A;fontSize=12;align=center;" value="L2 AI Extract" vertex="1">
+          <mxGeometry height="28" width="120" x="500" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" parent="1" style="html=1;rounded=1;fillColor=#B2DFDB;strokeColor=#004D40;fontSize=12;align=center;" value="L3 Normalize" vertex="1">
+          <mxGeometry height="28" width="120" x="630" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg4" parent="1" style="html=1;rounded=1;fillColor=#C8E6C9;strokeColor=#1B5E20;fontSize=12;align=center;" value="L4 BigQuery" vertex="1">
+          <mxGeometry height="28" width="120" x="760" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg5" parent="1" style="html=1;rounded=1;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;align=center;" value="L5 Power BI" vertex="1">
+          <mxGeometry height="28" width="110" x="890" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lg6" parent="1" style="html=1;rounded=1;fillColor=#E0F2F1;strokeColor=#00695C;fontSize=12;fontStyle=1;align=center;" value="L6 Engine ★" vertex="1">
+          <mxGeometry height="28" width="135" x="1010" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lgb" parent="1" style="html=1;rounded=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=2;fontSize=12;align=center;" value="Cloud Storage Buckets" vertex="1">
+          <mxGeometry height="28" width="165" x="1155" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lgdev" parent="1" style="html=1;rounded=1;fillColor=#FFF8E1;strokeColor=#FF6F00;strokeDashArray=8 4;fontSize=12;align=center;" value="Dev only (dashed)" vertex="1">
+          <mxGeometry height="28" width="120" x="1330" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lgf" parent="1" style="html=1;rounded=1;fillColor=#FFCDD2;strokeColor=#C62828;strokeDashArray=8 4;fontSize=12;align=center;" value="Failure Path (dashed)" vertex="1">
+          <mxGeometry height="28" width="150" x="1460" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lgpar" parent="1" style="html=1;rounded=1;fillColor=#E8EAF6;strokeColor=#3949AB;strokeWidth=2;fontSize=12;fontStyle=1;align=center;" value="M2 ∥ M3 (parallel)" vertex="1">
+          <mxGeometry height="28" width="130" x="1460" y="1511" as="geometry" />
+        </mxCell>
+        <mxCell id="lgph" parent="1" style="html=1;rounded=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeDashArray=8 4;fontSize=12;align=center;" value="Phase 2+ (dashed)" vertex="1">
+          <mxGeometry height="28" width="130" x="1600" y="1511" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

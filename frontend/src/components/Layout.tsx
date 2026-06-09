@@ -11,15 +11,17 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOver';
+import VideoCallIcon from '@mui/icons-material/VideoCall';
 
 const DRAWER_WIDTH = 240;
 
 const navItems = [
   { label: 'Dashboard', path: '/', icon: <DashboardIcon /> },
   { label: 'Super Analyst', path: '/analyst', icon: <PsychologyIcon /> },
-  { label: 'Opportunities', path: '/opportunities', icon: <BusinessCenterIcon /> },
+  { label: 'Meetings', path: '/opportunities', icon: <BusinessCenterIcon /> },
   { label: 'Risk Monitor', path: '/risk', icon: <WarningAmberIcon /> },
-  { label: 'Dark Data', path: '/transcripts', icon: <RecordVoiceOverIcon /> },
+  { label: 'Meet Agent', path: '/meetings', icon: <VideoCallIcon /> },
+  { label: 'Transcripts', path: '/transcripts', icon: <RecordVoiceOverIcon /> },
   { label: 'Notifications', path: '/notifications', icon: <NotificationsIcon /> },
 ];
 
@@ -36,7 +38,7 @@ export default function Layout({ children, notificationCount = 0 }: LayoutProps)
     <Box>
       <Toolbar sx={{ bgcolor: '#1a237e' }}>
         <Typography variant="h6" sx={{ color: 'white', fontWeight: 'bold', fontSize: 14 }}>
-          GTM Intelligence
+          Next Wave AI Agents
         </Typography>
       </Toolbar>
       <List>
@@ -92,11 +94,11 @@ export default function Layout({ children, notificationCount = 0 }: LayoutProps)
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" noWrap sx={{ fontWeight: 600 }}>
-            Enterprise GTM Intelligence Platform
+            Value Intelligence Hub
           </Typography>
           <Box sx={{ flexGrow: 1 }} />
           <Typography variant="caption" sx={{ opacity: 0.7 }}>
-            Powered by Gemini + BigQuery
+            Next Wave of AI Agents · GCP
           </Typography>
         </Toolbar>
       </AppBar>

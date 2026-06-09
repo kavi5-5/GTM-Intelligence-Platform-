@@ -1,76 +1,83 @@
 const express = require('express');
 const router = express.Router();
 const { extractSignals } = require('../services/gemini');
-const { runQuery, insertRows } = require('../services/bigquery');
+const { insertRows } = require('../services/bigquery');
+const { isDlpEnabled, isDlpRequired, deidentifyTranscript } = require('../services/dlp');
+const { transcriptValidationMiddleware } = require('../middleware/validate');
+const { getLiveSignals } = require('../services/realtimeMetrics');
 const { v4: uuidv4 } = require('uuid');
 
 /**
  * POST /api/signals/extract
- * Extract AI signals from a transcript
  */
-router.post('/extract', async (req, res) => {
+router.post('/extract', transcriptValidationMiddleware, async (req, res) => {
+  const traceId = req.traceId;
+
   try {
-    const { transcript, opportunity_id } = req.body;
-    if (!transcript) {
-      return res.status(400).json({ error: 'transcript is required' });
+    const { transcript, opportunity_id, meeting_id } = req.body;
+
+    console.info(`[TRACE ${traceId}] L2: Starting extraction`);
+
+    let transcriptForGemini = transcript;
+    if (isDlpEnabled()) {
+      const dlpResult = await deidentifyTranscript(transcript, { trace_id: traceId });
+      if (!dlpResult.ok && isDlpRequired()) {
+        return res.status(503).json({
+          error: `DLP de-identification failed: ${dlpResult.error}`,
+          trace_id: traceId,
+          dlp_failed: true,
+        });
+      }
+      if (dlpResult.ok && !dlpResult.skipped) {
+        transcriptForGemini = dlpResult.deidentifiedText;
+      }
     }
 
-    const signals = await extractSignals(transcript);
+    const signals = await extractSignals(transcriptForGemini);
 
-    // Persist to BigQuery
-    if (opportunity_id) {
+    const linkId = meeting_id || opportunity_id;
+    if (linkId && signals.risk_flags?.length) {
       const rows = signals.risk_flags.map((flag) => ({
         signal_id: uuidv4(),
-        opportunity_id,
+        opportunity_id: linkId,
+        meeting_id: meeting_id || linkId,
         signal_type: 'risk',
         description: flag,
         severity: signals.urgency,
         extracted_at: new Date().toISOString(),
+        trace_id: traceId,
       }));
-
-      if (rows.length > 0) {
-        await insertRows('signals', rows);
-      }
-
-      // Save transcript
-      await insertRows('transcripts', [
-        {
-          transcript_id: uuidv4(),
-          opportunity_id,
-          speaker: 'seller',
-          content: transcript,
-          sentiment_score: signals.sentiment_score,
-          risk_flags: signals.risk_flags,
-          created_at: new Date().toISOString(),
-        },
-      ]);
+      await insertRows('signals', rows);
     }
 
-    res.json(signals);
+    res.json({ ...signals, trace_id: traceId });
   } catch (err) {
-    console.error('Signal extraction error:', err);
-    res.status(500).json({ error: err.message });
+    console.error(`[TRACE ${traceId}] Pipeline error:`, err.message);
+
+    if (err.message?.includes('circuit is OPEN')) {
+      return res.status(503).json({
+        error: 'AI service is temporarily unavailable. Please try again in a minute.',
+        trace_id: traceId,
+        circuit_open: true,
+      });
+    }
+
+    res.status(500).json({ error: err.message, trace_id: traceId });
   }
 });
 
 /**
  * GET /api/signals
- * Get all signals, optionally filtered by opportunity_id
+ * Live risk flags from meeting_intelligence (not seeded CRM signals).
  */
 router.get('/', async (req, res) => {
+  const traceId = req.traceId;
   try {
     const { opportunity_id, severity, limit = 50 } = req.query;
-    let sql = `SELECT * FROM gtm_intelligence.signals`;
-    const conditions = [];
-    if (opportunity_id) conditions.push(`opportunity_id = '${opportunity_id}'`);
-    if (severity) conditions.push(`severity = '${severity}'`);
-    if (conditions.length > 0) sql += ` WHERE ${conditions.join(' AND ')}`;
-    sql += ` ORDER BY extracted_at DESC LIMIT ${parseInt(limit)}`;
-
-    const rows = await runQuery(sql);
+    const rows = await getLiveSignals(limit, { opportunity_id, severity });
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message, trace_id: traceId });
   }
 });
 

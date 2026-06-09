@@ -1,6 +1,12 @@
-# Enterprise GTM Intelligence Platform
+# Next Wave of AI Agents — Value Intelligence Hub
 
-AI-powered sales intelligence platform built with React + Node.js + BigQuery + Gemini AI.
+GCP-native GTM intelligence platform (React + Node.js + BigQuery + Vertex Gemini).
+
+**Architecture:** See [docs/TECHNICAL-DESIGN-DOCUMENT.md](./docs/TECHNICAL-DESIGN-DOCUMENT.md) and [docs/IMPLEMENTATION-STATUS.md](./docs/IMPLEMENTATION-STATUS.md) for the final TDD and MVP vs target mapping.
+
+**GCP project:** `transporthub-e8f99` · **Dataset:** `gtm_intelligence` + `gold_views`
+
+**Meet in-call capture:** Chrome extension → [docs/MEET-CHROME-EXTENSION.md](./docs/MEET-CHROME-EXTENSION.md) (`meet-extension/`)
 
 ## Project Structure
 

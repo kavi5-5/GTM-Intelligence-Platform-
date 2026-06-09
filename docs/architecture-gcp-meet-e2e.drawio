@@ -1,0 +1,147 @@
+<mxfile host="app.diagrams.net" version="21.0.0">
+  <diagram name="GCP Meet E2E LR" id="gcp-meet-lr">
+    <mxGraphModel dx="1400" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- once -->
+        <mxCell id="g_once" value="One-time per user" style="swimlane;horizontal=0;startSize=28;fillColor=#FFF8E1;strokeColor=#FF8F00;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="320" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="O" value="OAuth consent page&#xa;on Cloud Run" style="rounded=1;whiteSpace=wrap;fillColor=#E3F2FD;strokeColor=#1565C0;fontSize=12;" vertex="1" parent="g_once">
+          <mxGeometry x="20" y="45" width="120" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="SM" value="Secret Manager /&#xa;Firestore tokens" style="rounded=1;whiteSpace=wrap;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=12;" vertex="1" parent="g_once">
+          <mxGeometry x="180" y="45" width="120" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_O_SM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=2;strokeColor=#37474F;" edge="1" parent="g_once" source="O" target="SM">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- schedule -->
+        <mxCell id="g_sched" value="Every 5–15 min" style="swimlane;horizontal=0;startSize=28;fillColor=#E3F2FD;strokeColor=#1565C0;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="80" width="620" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="CS" value="Cloud Scheduler" style="rounded=1;whiteSpace=wrap;fillColor=#BBDEFB;strokeColor=#1565C0;fontSize=12;" vertex="1" parent="g_sched">
+          <mxGeometry x="20" y="45" width="100" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="CR" value="Cloud Run:&#xa;calendar-sync" style="rounded=1;whiteSpace=wrap;fillColor=#90CAF9;strokeColor=#0D47A1;fontSize=12;" vertex="1" parent="g_sched">
+          <mxGeometry x="150" y="45" width="110" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="Cal" value="Google Calendar API" style="rounded=1;whiteSpace=wrap;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=12;" vertex="1" parent="g_sched">
+          <mxGeometry x="290" y="45" width="120" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="BQ1" value="BigQuery&#xa;meeting_agent_jobs" style="shape=cylinder3;whiteSpace=wrap;boundedLbl=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;size=12;" vertex="1" parent="g_sched">
+          <mxGeometry x="440" y="40" width="150" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_CS_CR" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#1565C0;" edge="1" parent="g_sched" source="CS" target="CR">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_CR_Cal" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#1565C0;" edge="1" parent="g_sched" source="CR" target="Cal">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_CR_BQ1" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="g_sched" source="CR" target="BQ1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- ingest -->
+        <mxCell id="g_ingest" value="After meeting end" style="swimlane;horizontal=0;startSize=28;fillColor=#E8F5E9;strokeColor=#2E7D32;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="80" width="480" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="CR2" value="Cloud Run:&#xa;transcript-fetch" style="rounded=1;whiteSpace=wrap;fillColor=#A5D6A7;strokeColor=#1B5E20;fontSize=12;" vertex="1" parent="g_ingest">
+          <mxGeometry x="20" y="45" width="120" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="Drive" value="Drive / Gmail /&#xa;Meet API" style="rounded=1;whiteSpace=wrap;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=12;" vertex="1" parent="g_ingest">
+          <mxGeometry x="170" y="45" width="120" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="BQ2" value="BigQuery&#xa;meeting_ingest_events" style="shape=cylinder3;whiteSpace=wrap;boundedLbl=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;size=12;" vertex="1" parent="g_ingest">
+          <mxGeometry x="320" y="40" width="140" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_CR2_Drive" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#E65100;" edge="1" parent="g_ingest" source="CR2" target="Drive">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_CR2_BQ2" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="g_ingest" source="CR2" target="BQ2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- pipeline -->
+        <mxCell id="g_pipe" value="L1–L4" style="swimlane;horizontal=0;startSize=28;fillColor=#F3E5F5;strokeColor=#6A1B9A;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="1500" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="PS" value="Pub/Sub&#xa;meet-ended" style="rounded=1;whiteSpace=wrap;fillColor=#FFE0B2;strokeColor=#E65100;fontSize=12;" vertex="1" parent="g_pipe">
+          <mxGeometry x="20" y="45" width="100" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="WF" value="Cloud Workflows" style="rounded=1;whiteSpace=wrap;fillColor=#E1BEE7;strokeColor=#6A1B9A;fontSize=12;" vertex="1" parent="g_pipe">
+          <mxGeometry x="150" y="45" width="110" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="DLP" value="Cloud DLP" style="rounded=1;whiteSpace=wrap;fillColor=#FFCDD2;strokeColor=#B71C1C;fontSize=12;" vertex="1" parent="g_pipe">
+          <mxGeometry x="290" y="45" width="90" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="GEM" value="Vertex Gemini" style="rounded=1;whiteSpace=wrap;fillColor=#CE93D8;strokeColor=#4A148C;fontSize=12;" vertex="1" parent="g_pipe">
+          <mxGeometry x="410" y="45" width="110" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="BQ3" value="BigQuery&#xa;signals / transcripts" style="shape=cylinder3;whiteSpace=wrap;boundedLbl=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontSize=11;size=12;" vertex="1" parent="g_pipe">
+          <mxGeometry x="550" y="40" width="150" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_PS_WF" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#6A1B9A;" edge="1" parent="g_pipe" source="PS" target="WF">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_WF_DLP" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#6A1B9A;" edge="1" parent="g_pipe" source="WF" target="DLP">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_DLP_GEM" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#6A1B9A;" edge="1" parent="g_pipe" source="DLP" target="GEM">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_GEM_BQ3" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="g_pipe" source="GEM" target="BQ3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- cross-subgraph: SM -> CR, SM -> CR2 -->
+        <mxCell id="e_SM_CR" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#2E7D32;dashed=1;" edge="1" parent="1" source="SM" target="CR">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="108"/>
+              <mxPoint x="380" y="60"/>
+              <mxPoint x="455" y="60"/>
+              <mxPoint x="455" y="108"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_SM_CR2" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#2E7D32;dashed=1;" edge="1" parent="1" source="SM" target="CR2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="108"/>
+              <mxPoint x="380" y="40"/>
+              <mxPoint x="1100" y="40"/>
+              <mxPoint x="1100" y="108"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- BQ1 -> PS -->
+        <mxCell id="e_BQ1_PS" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#6A1B9A;" edge="1" parent="1" source="BQ1" target="PS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="200"/>
+              <mxPoint x="130" y="200"/>
+              <mxPoint x="130" y="325"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- CR2 -> PS -->
+        <mxCell id="e_CR2_PS" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#6A1B9A;" edge="1" parent="1" source="CR2" target="PS">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1140" y="220"/>
+              <mxPoint x="200" y="220"/>
+              <mxPoint x="200" y="325"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

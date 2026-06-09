@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { width: 200px; font-family: system-ui, sans-serif; margin: 12px; font-size: 13px; }
+    a { color: #1a73e8; }
+  </style>
+</head>
+<body>
+  <p>Open Meet — panel shows <strong>name</strong> + <strong>transcript</strong>.</p>
+  <p><a href="#" id="options">Settings</a></p>
+  <script>
+    document.getElementById('options').onclick = (e) => {
+      e.preventDefault();
+      chrome.runtime.openOptionsPage();
+    };
+  </script>
+</body>
+</html>

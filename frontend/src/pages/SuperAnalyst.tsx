@@ -10,11 +10,11 @@ import { queryAnalyst } from '../api';
 import { AnalystResult } from '../types';
 
 const EXAMPLE_QUESTIONS = [
-  'Show accounts with highest risk scores',
-  'Which deals have been inactive for more than 20 days?',
-  'What is the total pipeline value by stage?',
-  'Show all opportunities closing this month',
-  'Which opportunities have negative sentiment signals?',
+  'How many meetings were captured this week?',
+  'Show meetings with high urgency intelligence',
+  'What is the average sentiment score from meeting intelligence?',
+  'List recent seller notifications by priority',
+  'Which meetings have the most risk flags?',
 ];
 
 export default function SuperAnalyst() {

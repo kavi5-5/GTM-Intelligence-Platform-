@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Meet Agent — Settings</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 24px; }
+    label { display: block; margin-top: 16px; font-weight: 600; }
+    input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 16px; padding: 8px 16px; background: #1a237e; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    .saved { color: #137333; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Next Wave Live Meet Agent</h1>
+  <label for="apiBase">Backend API URL</label>
+  <input id="apiBase" type="url" placeholder="http://localhost:5000/api" />
+  <label for="sellerEmail">Seller email (optional — uses OAuth account if empty)</label>
+  <input id="sellerEmail" type="email" placeholder="muttikavi@google.com" />
+  <button id="save">Save</button>
+  <p id="msg" class="saved" hidden>Saved.</p>
+  <script src="options.js"></script>
+</body>
+</html>

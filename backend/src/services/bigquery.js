@@ -52,7 +52,10 @@ async function runQuery(sql, params = []) {
     query: sql,
     location: process.env.BIGQUERY_LOCATION || 'US',
   };
-  if (params.length > 0) {
+  const hasParams = Array.isArray(params)
+    ? params.length > 0
+    : params && typeof params === 'object' && Object.keys(params).length > 0;
+  if (hasParams) {
     options.params = params;
   }
   const [rows] = await bigquery.query(options);

@@ -15,9 +15,17 @@ services:
         value: gtm_intelligence
       - key: BIGQUERY_LOCATION
         value: US
+      - key: GEMINI_PROJECT_ID
+        value: gen-lang-client-0667361845
+      - key: GEMINI_PROJECT_NUMBER
+        value: "68400238672"
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-2.5-pro
+      - key: GEMINI_EXTRACT_MODEL
+        value: gemini-2.5-flash,gemini-2.5-pro,gemini-2.5-flash-lite
+      - key: GEMINI_EXTRACT_FALLBACK
+        value: "false"
       # Set these as secrets in Render dashboard:
-      # GEMINI_API_KEY
+      # GEMINI_API_KEY  (from AI Studio project "Gemini Project llm")
       # GOOGLE_APPLICATION_CREDENTIALS_JSON
       # FRONTEND_URL

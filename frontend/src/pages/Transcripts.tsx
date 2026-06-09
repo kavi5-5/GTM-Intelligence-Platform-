@@ -1,193 +1,113 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
-  Box, Card, CardContent, Typography, TextField, Button,
-  CircularProgress, Alert, Chip, Divider, LinearProgress,
+  Box, Card, CardContent, Typography, CircularProgress, Alert, Chip, Divider,
 } from '@mui/material';
 import RecordVoiceOverIcon from '@mui/icons-material/RecordVoiceOver';
-import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
-import { extractSignals } from '../api';
+import { getLiveTranscripts } from '../api';
+import { LiveTranscript } from '../types';
+import { usePolling } from '../hooks/usePolling';
+import { normalizeMeetingTitle } from '../utils/meetingTitle';
+
+function sentimentChip(score?: number, label?: string) {
+  if (label) {
+    const color = label === 'positive' ? 'success' : label === 'negative' ? 'error' : 'warning';
+    return <Chip label={label} size="small" color={color as any} />;
+  }
+  if (score == null) return <Chip label="—" size="small" variant="outlined" />;
+  const color = score > 0.2 ? 'success' : score < -0.2 ? 'error' : 'warning';
+  return <Chip label={score.toFixed(2)} size="small" color={color as any} />;
+}
 
 export default function Transcripts() {
-  const [transcript, setTranscript] = useState('');
-  const [opportunityId, setOpportunityId] = useState('');
-  const [result, setResult] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
+  const [transcripts, setTranscripts] = useState<LiveTranscript[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const handleExtract = async () => {
-    if (!transcript.trim()) return;
-    setLoading(true);
-    setError('');
-    setResult(null);
-    try {
-      const res = await extractSignals(transcript, opportunityId || undefined);
-      setResult(res.data);
-    } catch (err: any) {
-      const msg: string = err.response?.data?.error || err.message || '';
-      if (msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED') || msg.includes('429')) {
-        const seconds = msg.match(/retry[^0-9]*([0-9]+)/i)?.[1];
-        setError(`Gemini AI rate limit reached. ${seconds ? `Please wait ${seconds}s and try again.` : 'Please wait a moment and try again.'}`);
-      } else {
-        setError(msg || 'Extraction failed.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  const load = useCallback(() => {
+    getLiveTranscripts(50)
+      .then((res) => {
+        setTranscripts(res.data.transcripts || []);
+        setError('');
+      })
+      .catch(() => setError('Failed to load transcripts. Ensure the backend is running.'))
+      .finally(() => setLoading(false));
+  }, []);
 
-  const sentimentColor = (score: number) =>
-    score > 0.2 ? '#4caf50' : score < -0.2 ? '#f44336' : '#ff9800';
+  usePolling(load);
+
+  if (loading && transcripts.length === 0) return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
+      <CircularProgress />
+    </Box>
+  );
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
         <RecordVoiceOverIcon sx={{ color: '#3f51b5', fontSize: 32 }} />
-        <Typography variant="h5" sx={{ fontWeight: 'bold' }}>Dark Data Analyzer</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 'bold' }}>Meeting Transcripts</Typography>
+        <Chip label="Live data" size="small" color="success" variant="outlined" />
       </Box>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Paste a seller-customer conversation transcript. AI extracts sentiment, risks, and action items.
+        Finalized transcripts captured by the Live Agent from Google Meet.
       </Typography>
-
-      <Card elevation={2} sx={{ mb: 3 }}>
-        <CardContent>
-          <TextField
-            fullWidth
-            size="small"
-            label="Opportunity ID (optional)"
-            value={opportunityId}
-            onChange={(e) => setOpportunityId(e.target.value)}
-            placeholder="e.g. OPP-001"
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            multiline
-            rows={6}
-            label="Conversation Transcript"
-            placeholder={`Example:\n"Customer mentioned that the migration timeline is being pushed to Q3 due to internal budget approvals. They expressed concern about pricing and asked if we could provide a discount."`}
-            value={transcript}
-            onChange={(e) => setTranscript(e.target.value)}
-            sx={{ mb: 2 }}
-          />
-          <Button
-            variant="contained"
-            startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <AutoFixHighIcon />}
-            onClick={handleExtract}
-            disabled={loading || !transcript.trim()}
-            sx={{ bgcolor: '#1a237e' }}
-          >
-            {loading ? 'Extracting signals...' : 'Extract AI Signals'}
-          </Button>
-        </CardContent>
-      </Card>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      {result && (
-        <Card elevation={2}>
-          <CardContent>
-            <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>Extracted Signals</Typography>
-
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 3 }}>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Sentiment</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-                  <Chip
-                    label={result.sentiment?.toUpperCase()}
-                    size="small"
-                    sx={{ bgcolor: sentimentColor(result.sentiment_score), color: 'white', fontWeight: 700 }}
-                  />
-                  <Typography variant="body2" color="text.secondary">
-                    Score: {result.sentiment_score?.toFixed(2)}
+      {transcripts.length === 0 && !error ? (
+        <Alert severity="info">
+          No finalized transcripts yet. Start the Meet extension on a call — transcripts appear here after save and finalize.
+        </Alert>
+      ) : (
+        transcripts.map((t) => (
+          <Card key={t.ingest_id} elevation={2} sx={{ mb: 2 }}>
+            <CardContent>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                <Box>
+                  <Typography sx={{ fontWeight: 600 }}>
+                    {normalizeMeetingTitle(t.title, t.title || t.meeting_id)}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {t.meeting_id} · {t.source || 'meet'} · {new Date(t.received_at).toLocaleString()}
                   </Typography>
                 </Box>
-              </Box>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Customer Intent</Typography>
-                <Box sx={{ mt: 0.5 }}>
-                  <Chip label={result.intent?.toUpperCase()} size="small" color="primary" variant="outlined" />
-                </Box>
-              </Box>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Urgency</Typography>
-                <Box sx={{ mt: 0.5 }}>
-                  <Chip
-                    label={result.urgency?.toUpperCase()}
-                    size="small"
-                    color={result.urgency === 'high' ? 'error' : result.urgency === 'medium' ? 'warning' : 'success'}
-                  />
-                </Box>
-              </Box>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Forecast Impact</Typography>
-                <Box sx={{ mt: 0.5 }}>
-                  <Chip
-                    label={result.forecast_impact?.toUpperCase()}
-                    size="small"
-                    color={result.forecast_impact === 'positive' ? 'success' : result.forecast_impact === 'negative' ? 'error' : 'default'}
-                  />
-                </Box>
-              </Box>
-            </Box>
-
-            <Box sx={{ mb: 2 }}>
-              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
-                SENTIMENT METER
-              </Typography>
-              <LinearProgress
-                variant="determinate"
-                value={(result.sentiment_score + 1) * 50}
-                sx={{
-                  mt: 1, height: 8, borderRadius: 4,
-                  bgcolor: '#ffcdd2',
-                  '& .MuiLinearProgress-bar': { bgcolor: sentimentColor(result.sentiment_score) },
-                }}
-              />
-            </Box>
-
-            <Divider sx={{ my: 2 }} />
-
-            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Summary</Typography>
-            <Typography variant="body2" sx={{ mb: 2, p: 1.5, bgcolor: '#f5f7ff', borderRadius: 1 }}>
-              {result.summary}
-            </Typography>
-
-            {result.risk_flags?.length > 0 && (
-              <Box sx={{ mb: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Risk Flags</Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {result.risk_flags.map((flag: string, i: number) => (
-                    <Chip key={i} label={flag} size="small" color="error" variant="outlined" />
-                  ))}
+                  {sentimentChip(t.sentiment_score, t.sentiment)}
+                  {t.urgency && (
+                    <Chip
+                      label={t.urgency}
+                      size="small"
+                      color={t.urgency === 'high' ? 'error' : t.urgency === 'medium' ? 'warning' : 'default'}
+                    />
+                  )}
+                  <Chip label={`${t.char_count?.toLocaleString() ?? 0} chars`} size="small" variant="outlined" />
                 </Box>
               </Box>
-            )}
-
-            {result.key_concerns?.length > 0 && (
-              <Box sx={{ mb: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Key Concerns</Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {result.key_concerns.map((c: string, i: number) => (
-                    <Chip key={i} label={c} size="small" color="warning" variant="outlined" />
-                  ))}
-                </Box>
-              </Box>
-            )}
-
-            {result.action_items?.length > 0 && (
-              <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>Recommended Actions</Typography>
-                <Box component="ul" sx={{ pl: 2, m: 0 }}>
-                  {result.action_items.map((item: string, i: number) => (
-                    <li key={i}>
-                      <Typography variant="body2">{item}</Typography>
-                    </li>
-                  ))}
-                </Box>
-              </Box>
-            )}
-          </CardContent>
-        </Card>
+              {t.summary && (
+                <>
+                  <Divider sx={{ my: 1.5 }} />
+                  <Typography variant="body2" color="text.secondary">{t.summary}</Typography>
+                </>
+              )}
+              {t.organizer_email && (
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                  Organizer: {t.organizer_email}
+                </Typography>
+              )}
+              {t.email_status === 'delivered' && t.email_sent_to && (
+                <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: 0.5 }}>
+                  Email sent to {t.email_sent_to}
+                  {t.email_sent_at ? ` · ${new Date(t.email_sent_at).toLocaleString()}` : ''}
+                </Typography>
+              )}
+              {t.summary && !t.email_status && (
+                <Typography variant="caption" color="warning.main" sx={{ display: 'block', mt: 0.5 }}>
+                  Intelligence ready — email not sent yet
+                </Typography>
+              )}
+            </CardContent>
+          </Card>
+        ))
       )}
     </Box>
   );

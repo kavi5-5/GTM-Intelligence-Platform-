@@ -1,6 +1,8 @@
 # Secrets — NEVER commit these
 backend/service-account-key.json
 backend/.env
+backend/.oauth-tokens.json
+frontend/.env
 frontend/.env.local
 
 # Dependencies
@@ -22,3 +24,6 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Share / local archives
+*.zip
